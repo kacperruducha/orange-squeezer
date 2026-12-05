@@ -81,28 +81,23 @@
   /* Hidden native controls: hold the state, provide keyboard support and accessibility */
   .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; opacity: 0; }
 
-  /* ---------- Fader knob (from Mini Synth's slider knob) ---------- */
+  /* ---------- Fader knob: a flat, ridged rectangular cap with a cream line across ---------- */
   .knob { position: absolute; pointer-events: none; }
   .knob .body {
-    position: absolute; left: 21.43%; right: 21.43%; top: 12%; bottom: 32%; border-radius: 56px;
-    background: linear-gradient(90deg, rgba(0,0,0,.138) 0%, rgba(242,242,242,.024) 18%, rgba(0,0,0,.192) 40%, rgba(0,0,0,.6) 100%), #171717;
-    box-shadow: 20px 29px 10px rgba(0,0,0,.02), 13px 19px 9px rgba(0,0,0,.15), 7px 10px 8px rgba(0,0,0,.5),
-                3px 5px 6px rgba(0,0,0,.85), 1px 1px 3px rgba(0,0,0,.98);
+    position: absolute; left: 7%; right: 7%; top: 26%; bottom: 30%; border-radius: 4px;
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,0) 1px 4px),
+                linear-gradient(to bottom, #3a3a3a, #1c1c1c 48%, #111 52%, #2a2a2a);
+    box-shadow: 13px 19px 9px rgba(0,0,0,.15), 7px 10px 8px rgba(0,0,0,.5), 3px 5px 6px rgba(0,0,0,.85), 1px 1px 3px rgba(0,0,0,.98),
+                inset 0 1px 0 rgba(255,255,255,.18);
   }
-  .knob .cap {
-    position: absolute; left: 21.43%; right: 21.43%; top: 12%; bottom: 40%; border-radius: 36px;
-    border: 1px solid transparent;
-    background: linear-gradient(160deg, #222 13%, #2e2e2e 100%) padding-box,
-                linear-gradient(to bottom, rgba(255,255,255,.29), rgba(255,255,255,0) 100%) border-box;
-  }
+  .knob .cap { display: none; }
   .knob .led {
-    position: absolute; left: 40.48%; right: 40.48%; top: 28%; bottom: 56%; border-radius: 36px;
-    background: linear-gradient(95deg, rgb(0,115,67), rgb(0,247,144));
-    box-shadow: 0 0 0 2px rgba(0,0,0,.15), 7px -4px 12px rgba(1,236,137,.48), inset 0 0 4px rgba(255,255,255,.4);
-    transition: box-shadow .12s, filter .12s;
+    position: absolute; left: 12%; right: 12%; top: 46%; bottom: 50%; border-radius: 2px;
+    background: #f3ead8; box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+    transition: box-shadow .12s;
   }
   .grab .knob { transform: translate(.5px, .5px); }
-  .grab .knob .led { filter: brightness(1.25); box-shadow: 0 0 0 2px rgba(0,0,0,.15), 0 0 8px rgba(1,236,137,.8), 7px -4px 12px rgba(1,236,137,.6), inset 0 0 4px rgba(255,255,255,.5); }
+  .grab .knob .led { box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 6px rgba(243,234,216,.8); }
 
   /* ---------- Vertical fader (Volume, envelopes; 42×108) ---------- */
   .vs { position: absolute; width: 42px; height: 128px; cursor: pointer; touch-action: none; }
@@ -138,8 +133,8 @@
     box-shadow: 4px 6px 7px rgba(0,0,0,.45), 1px 2px 3px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 3px rgba(0,0,0,.6); }
   .kn .rot { position: absolute; inset: 18%; border-radius: 50%; }
   .kn .rot i { position: absolute; left: 50%; top: 9%; width: max(2.5px, 9%); height: 34%; transform: translateX(-50%); border-radius: 3px;
-    background: linear-gradient(rgb(0,247,144), rgb(0,140,80)); box-shadow: 0 0 6px rgba(1,236,137,.7); }
-  .kn.grab .rot i, .kn:hover .rot i { filter: brightness(1.25); }
+    background: linear-gradient(#fbf5e8, #d9cfbb); box-shadow: 0 0 2px rgba(0,0,0,.6); }
+  .kn.grab .rot i, .kn:hover .rot i { filter: brightness(1.08); }
   .sr:focus-visible + .kn .cap { outline: 2px solid #000; outline-offset: 4px; }
 
   /* ---------- Lit buttons (trays like on drum machines) ---------- */
@@ -258,41 +253,42 @@
   .keybed { left: 132px; top: 478px; width: 979.99px; height: 388.24px; transform: scale(.83806); transform-origin: 0 0;
     background: #1d1d1d; border-radius: 6.26px; touch-action: none; }
   .key { position: absolute; cursor: pointer; }
-  .key img { position: absolute; pointer-events: none; display: block; max-width: none; }
-  .key.white { top: 6.26px; width: 93.93px; height: 375.72px; z-index: 1; }
-  .key.white img { left: -16.44px; top: -14.88px; width: 353.02px; height: 675.01px; }
+  .key.white { top: 6.26px; width: 93.93px; height: 375.72px; z-index: 1; border-radius: 2px 2px 7px 7px; }
+  /* White keys: warm ivory, drawn in CSS (a plain rectangle; the black keys sit on top) */
+  .key.white .wk { position: absolute; inset: 0; border-radius: 2px 2px 7px 7px;
+    background: linear-gradient(90deg, rgba(0,0,0,.07), rgba(0,0,0,0) 10%, rgba(0,0,0,0) 86%, rgba(0,0,0,.10)),
+                linear-gradient(to bottom, #e9e2d4 0%, #f6f1e7 18%, #f8f4eb 82%, #efe8da 96%, #ddd4c3 100%);
+    box-shadow: inset 0 -3px 0 rgba(120,100,70,.18), inset 0 1px 0 rgba(255,255,255,.7), 0 2px 0 #0c0c0c, 0 3px 6px rgba(0,0,0,.45); }
+  .key.white .lip { position: absolute; left: 3px; right: 3px; bottom: 5px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.75); }
+  .key.white.on .wk, .key.white.arp .wk {
+    background: linear-gradient(90deg, rgba(0,0,0,.09), rgba(0,0,0,0) 10%, rgba(0,0,0,0) 86%, rgba(0,0,0,.12)),
+                linear-gradient(to bottom, #ddd5c5, #efe9dd 30%, #f2ede3 90%, #ddd4c3); }
+  .key.white.on .wk, .key.white.arp .wk, .key.white.on .lip, .key.white.arp .lip { transform: translateY(2px); }
+  /* Pressed: a green glow rising from the front of the key */
   .key.white::after {
-    content: ""; position: absolute; inset: 0; border-radius: 4px; pointer-events: none;
+    content: ""; position: absolute; inset: 2px 0 -2px; border-radius: 2px 2px 7px 7px; pointer-events: none;
     background: linear-gradient(to bottom, rgba(0,255,148,0) 55%, rgba(0,255,148,.55));
     opacity: 0; transition: opacity .06s;
   }
-  .key.white.on img, .key.white.arp img { transform: translateY(2px); }
-  /* The top C has no black key on its right, but the key graphic (C shape) has a notch there: fill it */
-  .key.white .patch { position: absolute; left: 60px; top: 0; width: 33.93px; height: 254px; border-radius: 0 6px 0 0; pointer-events: none;
-    background: linear-gradient(90deg, #dee3e6, #dbe4ea 70%, #c9d2d8); box-shadow: inset -2px 0 2px rgba(0,0,0,.08); }
-  .key.white.on .patch, .key.white.arp .patch { transform: translateY(2px); }
   .key.white.on::after, .key.white.arp::after { opacity: 1; }
+  /* Black keys: matte charcoal with a rounded front, drawn in CSS */
   .key.black {
-    top: 0; width: 59.49px; height: 247.35px; z-index: 2; border-radius: 3.13px; overflow: hidden;
+    top: 0; width: 59.49px; height: 247.35px; z-index: 2; border-radius: 3px 3px 6px 6px; overflow: hidden;
     filter: drop-shadow(62px 91px 22px rgba(0,0,0,.06)) drop-shadow(35px 51px 19px rgba(0,0,0,.19))
             drop-shadow(16px 23px 14px rgba(0,0,0,.32)) drop-shadow(4px 5.5px 7.4px rgba(0,0,0,.37));
   }
-  .key.black .base { position: absolute; left: 0; top: 0; right: .49px; bottom: .35px; background: linear-gradient(to bottom, #4c4c4c 89.6%, #2e2e2e); }
-  .key.black .bl { left: 0; top: 1.1px; width: 12.52px; height: 249.37px; }
-  .key.black .br { left: 48.61px; top: 1.1px; width: 12.52px; height: 249.37px; transform: scaleX(-1); }
-  .key.black .face {
-    position: absolute; left: 12.35px; top: 12.52px; width: 37.57px; height: 212.91px;
-    border: .78px solid rgba(255,255,255,.09);
-    background: linear-gradient(187deg, rgba(0,0,0,.2) 71.67%, rgba(255,255,255,.196) 71.65%, rgba(255,255,255,0) 153%), #555;
-  }
-  .key.black .mul { position: absolute; left: 0; top: 0; width: 62.62px; height: 250.48px; background: #898989; mix-blend-mode: multiply; }
+  .key.black .bk { position: absolute; inset: 0; border-radius: 3px 3px 6px 6px;
+    background: linear-gradient(90deg, #121212, #262626 14%, #2b2b2b 50%, #232323 86%, #101010), #222;
+    box-shadow: inset 0 -14px 10px -8px rgba(0,0,0,.6), inset 0 -2px 0 rgba(255,255,255,.07), inset 0 1px 0 rgba(255,255,255,.06); }
+  .key.black .bk::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 8px; height: 22px; border-radius: 0 0 4px 4px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.06)); }
   .key.black .glow { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,255,148,0) 50%, rgba(0,255,148,.45)); opacity: 0; transition: opacity .06s; }
   .key.black.on, .key.black.arp { transform: translateY(2px); }
   .key.black.on .glow, .key.black.arp .glow { opacity: 1; }
   .key .cap-lbl { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
-  .key.white .cap-lbl { bottom: 62px; color: #9aa0aa; text-shadow: 0 1px 0 rgba(255,255,255,.9), 0 -1px 0 rgba(0,0,0,.08); }
+  .key.white .cap-lbl { bottom: 62px; color: #b3a991; text-shadow: 0 1px 0 rgba(255,255,255,.8); }
   .key.white.on .cap-lbl { transform: translateY(2px); color: #6f8a7e; }
-  .key.black .cap-lbl { top: 196px; left: 12px; right: 10px; font-size: 12px; color: rgba(255,255,255,.42); text-shadow: 0 -1px 0 rgba(0,0,0,.7); }
+  .key.black .cap-lbl { top: 196px; left: 12px; right: 10px; font-size: 12px; color: rgba(255,255,255,.32); text-shadow: 0 -1px 0 rgba(0,0,0,.7); }
 
   /* ---------- Hint below the device ---------- */
   .hint { margin: 18px 0 0; max-width: 974px; width: 100%; color: rgba(0,0,0,.6); font-weight: 500; font-size: 13px; line-height: 1.6; text-align: center; }
@@ -900,20 +896,19 @@ const keyEls = {};
 (function buildKeys() {
   const wrap = $('keys');
   // Mini Synth key graphics; white keys every 97.06 px, black keys centered on the gap
-  const WHITE_IMG = ['a', 'b', 'c', 'a', 'b', 'b', 'c', 'a', 'b', 'c'];
   let wi = 0;
   for (let semi = 0; semi <= 16; semi++) {
     const el = document.createElement('div');
     if (WHITE.includes(semi % 12)) {
       el.className = 'key white';
       el.style.left = (6.26 + wi * 97.06) + 'px';
-      el.innerHTML = `<img src="../shared/assets/key-white-${WHITE_IMG[wi]}.svg" alt=""><span class="cap-lbl">${keyLabel[semi] || ''}</span>`;
+      el.innerHTML = `<div class="wk"></div><div class="lip"></div><span class="cap-lbl">${keyLabel[semi] || ''}</span>`;
       wi++;
     } else {
       el.className = 'key black';
       el.style.left = (6.26 + wi * 97.06 - 31.7) + 'px';
-      el.innerHTML = '<div class="base"></div><img class="bl" src="../shared/assets/key-black-bevel-l.svg" alt=""><img class="br" src="../shared/assets/key-black-bevel-r.svg" alt="">'
-        + `<div class="face"></div><div class="mul"></div><div class="glow"></div><span class="cap-lbl">${keyLabel[semi] || ''}</span>`;
+      el.innerHTML = '<div class="bk"></div><div class="glow"></div>'
+        + `<span class="cap-lbl">${keyLabel[semi] || ''}</span>`;
     }
     el.dataset.semi = semi;
     keyEls[semi] = el;
