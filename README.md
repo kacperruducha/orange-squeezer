@@ -33,7 +33,7 @@ Each version has its own git tag. On GitHub, see **Tags** / **Releases**.
 
 | Version | Tag | What's new |
 |---|---|---|
-| **2** (homework 3) | [`v2`](../../tree/v2) | Accounts and presets in Supabase: sign up and sign in, 30 factory presets (bank A) and your own (bank B), save, rename, delete, settings remembered per account. Per-voice filter envelope, glide, mono mode, noise, octave control, preset list on the device display. |
+| **2** (homework 3) | [`v2`](../../tree/v2) | Accounts and presets in Supabase: sign up and sign in, 30 factory presets (bank A) and your own (bank B), save, rename, delete, settings remembered per account. Per-voice filter envelope, glide, mono mode, noise, octave control, preset list on the device display. Also kept as folder [`v2/`](v2) (the state of 29.11.2026, with password reset) so it can be played live: https://orange-squeezer.vercel.app/v2/ |
 | **1** (homework 2) | [`v1`](../../tree/v1) | Two oscillators + sub, filter with LFO, ADSR, delay. On-screen and computer keyboard, Web MIDI, oscilloscope, skeuomorphic interface designed in Figma, Daisy Bell demo video. Also kept as folder [`v1/`](v1) so it can be played live: https://orange-squeezer.vercel.app/v1/ |
 | **0** (first sketch, week 1) | folder [`v0/`](v0) | The very first sketch, made on 08.11.2026 in the first week of the course: one HTML file with two oscillators + sub, low-pass filter with LFO, ADSR, delay, on-screen and computer keyboard, Web MIDI and an oscilloscope. Not tagged (it came before the repo); kept as a folder so it can be played live: https://orange-squeezer.vercel.app/v0/ |
 
