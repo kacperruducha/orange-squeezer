@@ -35,8 +35,9 @@ Each version has its own git tag. On GitHub, see **Tags** / **Releases**.
 |---|---|---|
 | **2** (homework 3) | [`v2`](../../tree/v2) | Accounts and presets in Supabase: sign up and sign in, 30 factory presets (bank A) and your own (bank B), save, rename, delete, settings remembered per account. Per-voice filter envelope, glide, mono mode, noise, octave control, preset list on the device display. |
 | **1** (homework 2) | [`v1`](../../tree/v1) | Two oscillators + sub, filter with LFO, ADSR, delay. On-screen and computer keyboard, Web MIDI, oscilloscope, skeuomorphic interface designed in Figma, Daisy Bell demo video. |
+| **0** (first sketch, week 1) | folder [`v0/`](v0) | The very first sketch, made on 08.11.2026 in the first week of the course: one HTML file with two oscillators + sub, low-pass filter with LFO, ADSR, delay, on-screen and computer keyboard, Web MIDI and an oscilloscope. Not tagged (it came before the repo); kept as a folder so it can be played live: https://orange-squeezer.vercel.app/v0/ |
 
-Screenshots of each interface iteration: [`screenshots/v1/`](screenshots/v1), [`screenshots/v2/`](screenshots/v2), [`screenshots/medium/`](screenshots/medium), [`screenshots/v3/`](screenshots/v3).
+Screenshots of each interface iteration: [`screenshots/v0/`](screenshots/v0), [`screenshots/v1/`](screenshots/v1), [`screenshots/v2/`](screenshots/v2), [`screenshots/medium/`](screenshots/medium), [`screenshots/v3/`](screenshots/v3).
 
 ## Playing
 

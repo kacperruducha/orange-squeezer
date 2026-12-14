@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Synth v0</title>
+<!-- Version 0: the very first sketch of Mini Synth (later Orange Squeezer), made on 08.11.2026
+     in the first week of the Product Lab AI course. Kept as it was; only texts and comments
+     were translated to English. -->
+<style>
+  :root { --bg:#14121c; --panel:#1f1b2d; --line:#342e4a; --text:#e8e4f5; --dim:#8b84a8; --accent:#ff9f43; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui,sans-serif; padding:20px; }
+  h1 { margin:0 0 4px; font-size:22px; }
+  .sub { color:var(--dim); margin:0 0 18px; }
+  .rack { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; max-width:980px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .panel h2 { margin:0 0 8px; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+  label { display:grid; grid-template-columns:78px 1fr 52px; align-items:center; gap:8px; margin:6px 0; color:var(--dim); font-size:13px; }
+  label output { color:var(--text); text-align:right; font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  select { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px; }
+  canvas { width:100%; height:90px; background:#0d0b14; border-radius:8px; display:block; }
+  .keys { position:relative; height:170px; max-width:980px; margin:16px 0 8px; user-select:none; touch-action:none; }
+  .key { position:absolute; top:0; border:1px solid #000; border-radius:0 0 6px 6px; cursor:pointer; }
+  .key.white { background:#f4f1fb; height:100%; z-index:1; }
+  .key.black { background:#1b1626; height:60%; z-index:2; border-color:#000; }
+  .key.white.on { background:var(--accent); }
+  .key.black.on { background:#c4731a; }
+  .key span { position:absolute; bottom:6px; left:0; right:0; text-align:center; font-size:11px; color:#6d6688; pointer-events:none; }
+  .key.black span { color:#a69fc2; bottom:8px; }
+  .hint { color:var(--dim); font-size:13px; max-width:980px; }
+  kbd { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:0 5px; }
+  #midi { color:var(--dim); }
+</style>
+</head>
+<body>
+<h1>Mini Synth</h1>
+<p class="sub">Subtractive synthesizer: 2 oscillators → filter → ADSR envelope → delay → speakers.</p>
+
+<div class="rack">
+  <div class="panel">
+    <h2>Oscillator</h2>
+    <label>Wave
+      <select id="wave">
+        <option value="sawtooth">saw</option>
+        <option value="square">square</option>
+        <option value="triangle">triangle</option>
+        <option value="sine">sine</option>
+      </select><span></span>
+    </label>
+    <label>Detune <input type="range" id="detune" min="0" max="30" step="1" value="8"><output></output></label>
+    <label>Sub (−1 oct) <input type="range" id="sub" min="0" max="1" step="0.01" value="0.3"><output></output></label>
+  </div>
+
+  <div class="panel">
+    <h2>Filter (low-pass)</h2>
+    <label>Cutoff <input type="range" id="cutoff" min="60" max="12000" step="1" value="2400"><output></output></label>
+    <label>Resonance <input type="range" id="reso" min="0.1" max="20" step="0.1" value="3"><output></output></label>
+  </div>
+
+  <div class="panel">
+    <h2>ADSR envelope</h2>
+    <label>Attack <input type="range" id="attack" min="0.005" max="2" step="0.005" value="0.02"><output></output></label>
+    <label>Decay <input type="range" id="decay" min="0.01" max="2" step="0.01" value="0.25"><output></output></label>
+    <label>Sustain <input type="range" id="sustain" min="0" max="1" step="0.01" value="0.6"><output></output></label>
+    <label>Release <input type="range" id="release" min="0.02" max="3" step="0.01" value="0.4"><output></output></label>
+  </div>
+
+  <div class="panel">
+    <h2>LFO → cutoff</h2>
+    <label>Rate <input type="range" id="lfoRate" min="0.1" max="12" step="0.1" value="4"><output></output></label>
+    <label>Depth <input type="range" id="lfoDepth" min="0" max="2400" step="10" value="0"><output></output></label>
+  </div>
+
+  <div class="panel">
+    <h2>Delay</h2>
+    <label>Time <input type="range" id="delayTime" min="0.05" max="1" step="0.01" value="0.3"><output></output></label>
+    <label>Feedback <input type="range" id="feedback" min="0" max="0.9" step="0.01" value="0.35"><output></output></label>
+    <label>Mix <input type="range" id="mix" min="0" max="1" step="0.01" value="0.25"><output></output></label>
+  </div>
+
+  <div class="panel">
+    <h2>Output</h2>
+    <label>Volume <input type="range" id="volume" min="0" max="1" step="0.01" value="0.6"><output></output></label>
+    <canvas id="scope" width="400" height="90"></canvas>
+  </div>
+</div>
+
+<div class="keys" id="keys"></div>
+<p class="hint">
+  Play with the mouse, touch or the keys <kbd>A W S E D F T G Y H U J K O L P</kbd>.
+  Octave: <kbd>Z</kbd> down, <kbd>X</kbd> up (now: <b id="oct">4</b>).
+  <span id="midi">MIDI: checking…</span>
+</p>
+
+<script>
+/* ============================================================
+   1. Audio engine (Web Audio API)
+   Graph: [osc + osc2 + sub] → voiceGain(ADSR) → filter → dry ┬→ master
+                                                            └→ delay → wet ┘
+   ============================================================ */
+let ctx = null;
+let filter, master, delay, feedbackGain, wetGain, dryGain, analyser, lfo, lfoGain;
+const voices = new Map();            // MIDI note → active voice
+
+const $ = id => document.getElementById(id);
+const val = id => parseFloat($(id).value);
+
+function initAudio() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+
+  // The LFO modulates the filter's `detune` parameter (in cents), so it moves the cutoff
+  lfo = ctx.createOscillator();
+  lfoGain = ctx.createGain();
+  lfo.connect(lfoGain).connect(filter.detune);
+  lfo.start();
+
+  dryGain = ctx.createGain();
+  wetGain = ctx.createGain();
+  delay = ctx.createDelay(1.5);
+  feedbackGain = ctx.createGain();
+  filter.connect(dryGain);
+  filter.connect(delay);
+  delay.connect(feedbackGain).connect(delay);   // feedback loop
+  delay.connect(wetGain);
+
+  master = ctx.createGain();
+  const limiter = ctx.createDynamicsCompressor(); // keeps chords from clipping
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 2048;
+
+  dryGain.connect(master);
+  wetGain.connect(master);
+  master.connect(limiter).connect(analyser).connect(ctx.destination);
+
+  applyParams();
+  drawScope();
+}
+
+// Global parameters (changed live with the sliders)
+function applyParams() {
+  if (!ctx) return;
+  const t = ctx.currentTime, k = 0.015;   // short smoothing time, so it doesn't click
+  filter.frequency.setTargetAtTime(val('cutoff'), t, k);
+  filter.Q.setTargetAtTime(val('reso'), t, k);
+  lfo.frequency.setTargetAtTime(val('lfoRate'), t, k);
+  lfoGain.gain.setTargetAtTime(val('lfoDepth'), t, k);
+  delay.delayTime.setTargetAtTime(val('delayTime'), t, k);
+  feedbackGain.gain.setTargetAtTime(val('feedback'), t, k);
+  wetGain.gain.setTargetAtTime(val('mix'), t, k);
+  dryGain.gain.setTargetAtTime(1 - val('mix') * 0.5, t, k);
+  master.gain.setTargetAtTime(val('volume') * 0.5, t, k);
+}
+
+const midiToFreq = n => 440 * Math.pow(2, (n - 69) / 12);
+
+function noteOn(note, velocity = 1) {
+  initAudio();
+  if (ctx.state === 'suspended') ctx.resume();
+  if (voices.has(note)) noteOff(note, true);
+
+  const t = ctx.currentTime;
+  const f = midiToFreq(note);
+  const type = $('wave').value;
+
+  const osc1 = ctx.createOscillator();  osc1.type = type; osc1.frequency.value = f;
+  const osc2 = ctx.createOscillator();  osc2.type = type; osc2.frequency.value = f;
+  osc2.detune.value = val('detune');    // slightly detuned = a "fatter" sound
+  osc1.detune.value = -val('detune');
+  const sub = ctx.createOscillator();   sub.type = 'sine'; sub.frequency.value = f / 2;
+  const subGain = ctx.createGain();     subGain.gain.value = val('sub');
+
+  const amp = ctx.createGain();         // the ADSR envelope lives here
+  osc1.connect(amp); osc2.connect(amp); sub.connect(subGain).connect(amp);
+  amp.connect(filter);
+
+  // ADSR: 0 → peak (attack) → sustain level (decay)
+  const A = val('attack'), D = val('decay'), S = val('sustain');
+  const peak = 0.3 * velocity;
+  amp.gain.setValueAtTime(0, t);
+  amp.gain.linearRampToValueAtTime(peak, t + A);
+  amp.gain.setTargetAtTime(peak * S, t + A, D / 3);
+
+  osc1.start(t); osc2.start(t); sub.start(t);
+  voices.set(note, { osc1, osc2, sub, amp });
+  setKeyState(note, true);
+}
+
+function noteOff(note, immediate = false) {
+  const v = voices.get(note);
+  if (!v) return;
+  voices.delete(note);
+  setKeyState(note, false);
+
+  const t = ctx.currentTime;
+  const R = immediate ? 0.02 : val('release');
+  v.amp.gain.cancelScheduledValues(t);
+  v.amp.gain.setValueAtTime(v.amp.gain.value, t);     // start from the current level
+  v.amp.gain.setTargetAtTime(0, t, R / 4);            // release: fade out
+  const end = t + R + 0.1;
+  [v.osc1, v.osc2, v.sub].forEach(o => o.stop(end));  // clean up, no leaking nodes
+  v.osc1.onended = () => v.amp.disconnect();
+}
+
+/* ============================================================
+   2. Interface: sliders
+   ============================================================ */
+const fmt = {
+  cutoff: v => Math.round(v) + ' Hz', reso: v => v.toFixed(1),
+  attack: v => v.toFixed(2) + ' s', decay: v => v.toFixed(2) + ' s',
+  sustain: v => Math.round(v * 100) + '%', release: v => v.toFixed(2) + ' s',
+  lfoRate: v => v.toFixed(1) + ' Hz', lfoDepth: v => Math.round(v) + ' ct',
+  delayTime: v => Math.round(v * 1000) + ' ms', feedback: v => Math.round(v * 100) + '%',
+  mix: v => Math.round(v * 100) + '%', volume: v => Math.round(v * 100) + '%',
+  detune: v => v + ' ct', sub: v => Math.round(v * 100) + '%',
+};
+document.querySelectorAll('input[type=range]').forEach(el => {
+  const out = el.parentElement.querySelector('output');
+  const update = () => { out.textContent = fmt[el.id](parseFloat(el.value)); applyParams(); };
+  el.addEventListener('input', update);
+  update();
+});
+
+/* ============================================================
+   3. On-screen keyboard + computer keyboard
+   ============================================================ */
+const WHITE = [0, 2, 4, 5, 7, 9, 11];
+const BLACK = { 1: 0, 3: 1, 6: 3, 8: 4, 10: 5 };   // semitone → position between white keys
+const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const KEYMAP = { a:0, w:1, s:2, e:3, d:4, f:5, t:6, g:7, y:8, h:9, u:10, j:11, k:12, o:13, l:14, p:15 };
+const keyLabel = {}; Object.entries(KEYMAP).forEach(([k, s]) => keyLabel[s] = k.toUpperCase());
+
+let octave = 4;                       // C4 = MIDI note 60
+const baseNote = () => (octave + 1) * 12;
+const keyEls = {};                    // semitone (0..16) → element
+
+(function buildKeys() {
+  const wrap = $('keys');
+  const totalWhite = 10;              // 10 white keys ≈ 1.5 octaves (C..E+1)
+  const w = 100 / totalWhite;
+  let whiteIndex = 0;
+  for (let semi = 0; semi <= 16; semi++) {
+    const pc = semi % 12;
+    const el = document.createElement('div');
+    if (WHITE.includes(pc)) {
+      el.className = 'key white';
+      el.style.left = (whiteIndex * w) + '%'; el.style.width = w + '%';
+      whiteIndex++;
+    } else {
+      el.className = 'key black';
+      el.style.left = ((whiteIndex - 0.3) * w) + '%'; el.style.width = (w * 0.6) + '%';
+    }
+    el.innerHTML = '<span>' + (keyLabel[semi] || '') + '</span>';
+    el.dataset.semi = semi;
+    keyEls[semi] = el;
+    wrap.appendChild(el);
+  }
+  // Mouse / touch (pointer events handle both)
+  wrap.addEventListener('pointerdown', e => {
+    const k = e.target.closest('.key'); if (!k) return;
+    wrap.setPointerCapture(e.pointerId);
+    wrap._cur = +k.dataset.semi; noteOn(baseNote() + wrap._cur);
+  });
+  wrap.addEventListener('pointermove', e => {         // glissando across the keys
+    if (wrap._cur == null) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const k = el && el.closest && el.closest('.key');
+    if (k && +k.dataset.semi !== wrap._cur) {
+      noteOff(baseNote() + wrap._cur);
+      wrap._cur = +k.dataset.semi; noteOn(baseNote() + wrap._cur);
+    }
+  });
+  const up = () => { if (wrap._cur != null) { noteOff(baseNote() + wrap._cur); wrap._cur = null; } };
+  wrap.addEventListener('pointerup', up);
+  wrap.addEventListener('pointercancel', up);
+})();
+
+function setKeyState(note, on) {
+  const el = keyEls[note - baseNote()];
+  if (el) el.classList.toggle('on', on);
+}
+
+const held = new Set();
+addEventListener('keydown', e => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.tagName === 'SELECT') return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' || k === 'x') {
+    releaseAll(); octave = Math.min(7, Math.max(1, octave + (k === 'x' ? 1 : -1)));
+    $('oct').textContent = octave; return;
+  }
+  if (k in KEYMAP && !held.has(k)) { held.add(k); noteOn(baseNote() + KEYMAP[k]); }
+});
+addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (held.has(k)) { held.delete(k); noteOff(baseNote() + KEYMAP[k]); }
+});
+function releaseAll() { held.clear(); [...voices.keys()].forEach(n => noteOff(n)); }
+addEventListener('blur', releaseAll);
+
+/* ============================================================
+   4. Web MIDI (Chrome / Edge): plug in a USB keyboard
+   ============================================================ */
+if (navigator.requestMIDIAccess) {
+  navigator.requestMIDIAccess().then(access => {
+    const hook = () => {
+      let n = 0;
+      access.inputs.forEach(input => { n++; input.onmidimessage = onMidi; });
+      $('midi').textContent = n ? 'MIDI: ' + n + ' device(s) connected' : 'MIDI: no devices (plug in a USB keyboard)';
+    };
+    access.onstatechange = hook; hook();
+  }).catch(() => $('midi').textContent = 'MIDI: no access');
+} else {
+  $('midi').textContent = 'MIDI: this browser does not support Web MIDI';
+}
+function onMidi(m) {
+  const [status, note, vel] = m.data, cmd = status & 0xf0;
+  if (cmd === 0x90 && vel > 0) noteOn(note, vel / 127);
+  else if (cmd === 0x80 || (cmd === 0x90 && vel === 0)) noteOff(note);
+}
+
+/* ============================================================
+   5. Oscilloscope (AnalyserNode → canvas)
+   ============================================================ */
+function drawScope() {
+  const c = $('scope'), g = c.getContext('2d');
+  const data = new Uint8Array(analyser.fftSize);
+  (function frame() {
+    analyser.getByteTimeDomainData(data);
+    g.clearRect(0, 0, c.width, c.height);
+    g.strokeStyle = '#ff9f43'; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i < data.length; i += 2) {
+      const x = i / data.length * c.width, y = data[i] / 255 * c.height;
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.stroke();
+    requestAnimationFrame(frame);
+  })();
+}
+</script>
+</body>
+</html>
